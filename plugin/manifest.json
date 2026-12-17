@@ -1,0 +1,105 @@
+{
+  "UUID": "io.github.taurilanzi.fluxerenhanced",
+  "Name": "Fluxer Enhanced",
+  "Author": "OLucassBR",
+  "Category": "Fluxer Enhanced",
+  "Icon": "icon",
+  "CategoryIcon": "icon",
+  "Description": "Microfone, ensurdecimento, cronômetro, canal de voz e resumo da chamada no Fluxer Desktop.",
+  "Version": "1.0.0",
+  "SDKVersion": 2,
+  "CodePath": "run-plugin",
+  "CodePathLin": "run-plugin",
+  "OS": [
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "io.github.taurilanzi.fluxerenhanced.mic",
+      "Name": "Microfone",
+      "Tooltip": "Alternar, silenciar ou reativar o microfone do Fluxer.",
+      "Icon": "microphone",
+      "PropertyInspectorPath": "inspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "microphone",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.taurilanzi.fluxerenhanced.deaf",
+      "Name": "Ensurdecimento",
+      "Tooltip": "Alternar, ensurdecer ou desensurdecer no Fluxer.",
+      "Icon": "headphones",
+      "PropertyInspectorPath": "inspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "headphones",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.taurilanzi.fluxerenhanced.timer",
+      "Name": "Cronômetro de chamada",
+      "Tooltip": "Cronômetro de chamada",
+      "Icon": "timer",
+      "PropertyInspectorPath": "inspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "timer",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.taurilanzi.fluxerenhanced.channel",
+      "Name": "Canal de voz",
+      "Tooltip": "Canal de voz",
+      "Icon": "channel",
+      "PropertyInspectorPath": "inspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "channel",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.taurilanzi.fluxerenhanced.summary",
+      "Name": "Resumo da chamada",
+      "Tooltip": "Resumo da chamada",
+      "Icon": "summary",
+      "PropertyInspectorPath": "inspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "summary",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Linux installation
+
+On CachyOS and Arch Linux check the packages listed in [dependencies.arch.txt](../../plugin/dependencies.arch.txt) with `pacman -Q $(cat dependencies.arch.txt)` from the extracted plugin directory. Install missing dependencies through your distribution package manager. Use system Python 3.10+ with Pillow 9.1+, PyGObject and Cairo integration, GLib/Gio, libsoup 3, PangoCairo, librsvg and defusedxml. Inter is optional. Other Linux environments require compatible native packages and a tray exporting DBusMenu. Ubuntu CI packages are development dependencies and do not establish hardware support.
+
+Use the [English](../../README.md#installation) or [Brazilian Portuguese](../../README.pt-BR.md#instalação) walkthrough. Launch Taurilanzi once to create its tree. Keep backups outside plugins/. For manual installation verify the manifest UUID and executable permissions, then copy the entire extracted .sdPlugin folder into the selected plugins/ directory only if no previous installation exists. Prefer manage.py for all upgrades.

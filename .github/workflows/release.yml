@@ -1,0 +1,36 @@
+name: Stable release
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - '!v1.0.0'
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  publish:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check tag and release notes
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(jq -r .Version plugin/manifest.json)"
+          test -s "docs/development/$GITHUB_REF_NAME.md"
+      - run: bash scripts/ci.sh
+      - name: Publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 1; fi
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create "$tag" --verify-tag --title "Fluxer Enhanced $tag" \
+            --notes-file "docs/development/$tag.md" \
+            "dist/Fluxer-Enhanced-${tag#v}.zip" "dist/Fluxer-Enhanced-${tag#v}-Source.zip" dist/SHA256SUMS.txt

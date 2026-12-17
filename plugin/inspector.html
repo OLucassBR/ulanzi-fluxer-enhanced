@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluxer Enhanced</title>
+<script>
+window.piErrors=[];
+window.addEventListener("error",function(e){
+  var file=e.target && (e.target.src||e.target.href);
+  var reason=file ? "Recurso ausente — "+(file.indexOf("data:")===0?"imagem":file.split("/").pop()) :
+    (e.message||"Erro no painel")+" · linha "+e.lineno;
+  window.piErrors.push(reason);
+  var out=document.getElementById("errors");
+  if(out)out.textContent=reason;
+},true);
+window.addEventListener("unhandledrejection",function(e){
+  document.getElementById("errors").textContent=String(e.reason);
+});
+document.addEventListener("DOMContentLoaded",function(){
+  if(!window.piReady)document.getElementById("errors").textContent=window.piErrors.join(" · ")||"Falha ao iniciar o Inspector. Verifique os scripts.";
+});
+</script>
+<link rel="stylesheet" href="inspector.css">
+</head>
+<body>
+<output id="status" role="status">Inicializando configurações…</output>
+<div id="errors" role="alert"></div>
+<details open>
+<summary>Prévia da tecla</summary>
+<div id="stage">
+<canvas id="local" width="196" height="196"></canvas>
+<img hidden id="preview" alt="Prévia da tecla">
+</div>
+<small id="origin"></small>
+<label>Visualizar estado<select id="state"><option value="micOn">Microfone ativo</option></select></label>
+</details>
+<fieldset><legend>Comportamento</legend>
+<label id="modeRow"><span id="action">Microfone</span><select id="mode"><option value="toggle">Alternar</option></select></label>
+<label>Formato da tecla<select id="size"><option value="square">Quadrada · 196 × 196</option><option value="wide">Larga · 452 × 196</option></select></label>
+<div id="actionOptions"></div>
+<button id="resetMode">Restaurar comportamento</button>
+</fieldset>
+<nav>
+<button id="basic" type="button" aria-pressed="true">Básico</button>
+<button type="button" id="advanced" aria-pressed="false">Avançado</button></nav>
+<fieldset><legend>Aparência</legend>
+<label>Tema<select id="theme"><option>Clean</option></select></label>
+<div class="buttons"><button id="apply" disabled>Aplicar tema</button><button id="cancel" hidden>Cancelar prévia</button><button id="clean">Aplicar Clean</button></div>
+<small id="hint"></small>
+<label>Editar estado<select id="scope"></select></label>
+<div id="appearance"></div>
+</fieldset>
+<section id="simple">
+<fieldset><legend>Ícones</legend><div id="icons"></div></fieldset>
+</section>
+<section id="fine" hidden>
+<fieldset id="gestures"><legend>Gestos</legend><small>Use com duplo e longo livres no Taurilanzi. Confirme os eventos da tecla no diagnóstico.</small></fieldset>
+<div id="elements"></div>
+<fieldset><legend>Posição e opacidade</legend><div id="position"></div></fieldset>
+<fieldset><legend>Tipografia</legend><div id="texts"></div></fieldset>
+<fieldset><legend>Fundo</legend><div id="backgrounds"></div></fieldset>
+<fieldset><legend>Bordas e sombras</legend><div id="edges"></div></fieldset>
+<fieldset><legend>Herança</legend>
+<small>Ajustes do estado têm prioridade sobre os da tecla e os do tema. Use ↶ para herdar um campo.</small>
+<div class="buttons"><button id="clearState">Herdar estado</button><button id="clear">Herdar tema inteiro</button><button id="reset">Restaurar tecla</button></div>
+<label>Tema global<select id="global"></select></label>
+<button id="applyGlobal">Aplicar às teclas vinculadas</button>
+</fieldset>
+<fieldset><legend>Temas personalizados</legend>
+<label>Nome<input id="name" maxlength="48" type="text"></label>
+<div class="buttons"><button id="save">Salvar</button><button id="duplicate">Duplicar</button>
+<button id="copy">Copiar visual</button><button id="paste" disabled>Colar visual</button>
+<button id="import">Importar JSON</button><button id="export">Exportar JSON</button>
+<input id="json" type="file" accept=".json" hidden></div>
+</fieldset>
+<fieldset><legend>Diagnóstico</legend>
+<div id="diag"></div>
+<button id="probe">Testar gestos sem comandos</button>
+<small id="probeInfo">Aguarde a confirmação antes de pressionar a tecla de teste.</small>
+<div class="buttons"><button id="refresh">Solicitar nova prévia</button><button id="trace">Mostrar eventos</button></div>
+<pre id="log" hidden></pre>
+</fieldset>
+</section>
+<script src="schema.js"></script>
+<script src="fallback.js"></script>
+<script src="inspector.js"></script>
+</body></html>

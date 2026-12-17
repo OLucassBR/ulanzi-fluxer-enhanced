@@ -1,0 +1,10 @@
+python
+python-gobject
+python-cairo
+glib2
+cairo
+pango
+libsoup3
+librsvg
+python-pillow
+python-defusedxml
