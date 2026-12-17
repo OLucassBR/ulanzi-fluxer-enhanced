@@ -1,5 +1,5 @@
 from pathlib import Path
-import sys,json,base64,tempfile,io,os,subprocess,zipfile,unittest
+import sys,json,base64,tempfile,io,os,zipfile,unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -9,7 +9,8 @@ from fluxer import ID, VERSION, themes as t, render
 from fluxer.panel import Panel,source
 from fluxer.runtime import Runtime
 from fluxer.images import decode
-from fluxer.__main__ import Host, Soup, GLib, Gio
+from child import run_child
+from fluxer.host import Host, Soup, GLib, Gio
 from fluxer_local.validacao import CONECTADO
 from fluxer_local import descoberta, eventos
 from electron import Electron, aguardar
@@ -19,7 +20,7 @@ try:
     gi.require_version('GioUnix','2.0')
     from gi.repository import GioUnix
     Incoming,Outgoing=GioUnix.InputStream,GioUnix.OutputStream
-except (ValueError,ImportError):
+except (ValueError,ImportError,AttributeError):
     Incoming,Outgoing=Gio.UnixInputStream,Gio.UnixOutputStream
 
 LIVE=dict(chamada=CONECTADO,microfone="ativo",ensurdecimento="inativo",fonte="menu lido",aplicativo="aberto")
@@ -354,8 +355,7 @@ class Installation(Base):
         source=self.path/(ID+".sdPlugin")
         env=dict(os.environ,HOME=str(self.path),XDG_DATA_HOME=str(data),XDG_CONFIG_HOME=str(self.path/"cfg"))
         def call(op,success=True):
-            res=subprocess.run(["/usr/bin/python3","-EsB",source/"manage.py",op,"--host","d200x"],env=env,capture_output=True)
-            self.assertEqual(res.returncode==0,success,res.stderr)
+            run_child(["/usr/bin/python3","-EsB",source/"manage.py",op,"--host","d200x"],self.path,env,success)
             self.assertEqual(before,snapshot())
             self.assertFalse((old/source.name).exists())
         call("verificar")
@@ -363,7 +363,7 @@ class Installation(Base):
         call("instalar",False)
         target=current/source.name
         self.assertTrue(os.access(target/"run-plugin",os.X_OK))
-        subprocess.run([target/"run-plugin","--help"],env=env,check=True,capture_output=True)
+        self.assertIn(b"-pluginUUID",run_child([target/"run-plugin","--help"],self.path,env).stdout)
         call("atualizar")
         call("remover")
         self.assertFalse(target.exists())

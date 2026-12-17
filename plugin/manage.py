@@ -23,7 +23,7 @@ FILES=tuple(n+".png" for n in ICONS[2:])+("manifest.json","icon.png","microphone
 def files(source):
     names=[Path(x) for x in FILES]
     modules={
-        "fluxer":"__init__ __main__ actions dashboard images interaction panel render runtime themes",
+        "fluxer":"__init__ __main__ actions dashboard host images interaction panel render runtime themes",
         "fluxer_local":"__init__ comandos descoberta estados eventos validacao",
     }
     for part, entries in modules.items():
@@ -57,6 +57,8 @@ def verify(source):
     gi.require_version("PangoCairo","1.0")
     from gi.repository import Gio, GLib, Soup, PangoCairo
     from fluxer import render,themes,runtime
+    from fluxer.host import signal_watch
+    signal_watch()
     from fluxer_local import comandos
     from PIL import Image
     for n in ("icon",*ICONS):

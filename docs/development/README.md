@@ -13,3 +13,9 @@ The manifest supplies the version. The run-plugin launcher starts system Python 
 2. Review files and refresh scripts/files.txt including the new notes. Use `git ls-files | LC_ALL=C sort` after staging reviewed files. Run `bash scripts/check.sh`. To test a migration set BASELINE_ZIP to a trusted prior installer. Use `python3 -B scripts/source.py` for deterministic archives from the reviewed checkout. Verify with `(cd dist && sha256sum -c SHA256SUMS.txt)`.
 3. Merge to main and wait for CI. From that commit run `git tag vX.Y.Z` and `git push origin vX.Y.Z` using the actual version. The stable release workflow checks the tag and runs the tests again before uploading the three files. The initial v1.0.0 is reserved for the maintainer via GitHub CLI.
 4. Review the published notes, download both ZIPs and checksums anonymously, verify the hashes and rerun scripts/upgrade_test.py with PLUGIN_ZIP pointing to the downloaded file. Never move a published tag. Resolve failures with a new patch version.
+
+## CI and reproducibility
+
+The launcher always runs /usr/bin/python3. Argument parsing and help use the standard library. The installer and integration tests separately load the native libraries and exercise the Unix signal binding. Child processes use a disposable home with no desktop session variables. Failures include bounded, sanitized output.
+
+Both archives use ZIP_STORED, sorted paths, fixed UTC-independent timestamp fields and explicit Unix modes. This avoids differences between zlib and zlib-ng. Build from checked-in images and schema. Regenerate font-dependent fixtures only in the temporary test directory. The initial release uses test-packages from the successful main push run for the exact release commit, after byte comparison against the local build.

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/"plugin"))
+sys.path[:0]=[str(ROOT/"plugin"),str(ROOT/"scripts")]
 from fluxer import VERSION, ACTIONS
 from fluxer_local import descoberta as db
 from manage import verify
@@ -47,3 +47,43 @@ class Distribution(unittest.TestCase):
             raw=library.target.read_bytes()
             self.assertEqual(len(raw),json_size(json.loads(raw)))
             self.assertEqual(Library(Path(folder)).custom,library.custom)
+
+    def test_child_diagnostics(self):
+        from tempfile import TemporaryDirectory
+        from child import run_child
+        with TemporaryDirectory() as tmp:
+            command='import os,sys;print(os.getcwd());print("token=example",file=sys.stderr);sys.exit(3)'
+            with self.assertRaises(AssertionError) as caught:
+                run_child(["/usr/bin/python3","-c",command],tmp,{"HOME":tmp})
+            detail=str(caught.exception)
+            self.assertIn("stdout: <dir>",detail)
+            self.assertIn("stderr: [redacted]",detail)
+            self.assertNotIn(tmp,detail)
+            self.assertNotIn("example",detail)
+
+    def test_signal_binding(self):
+        from fluxer.host import signal_watch,GLib
+        import signal
+        watch=signal_watch()
+        ident=watch(GLib.PRIORITY_DEFAULT,signal.SIGTERM,lambda:False)
+        self.assertTrue(GLib.source_remove(ident))
+
+    def test_archive_metadata(self):
+        import zipfile
+        path=ROOT/"dist"/f"Fluxer-Enhanced-{VERSION}.zip"
+        with zipfile.ZipFile(path) as archive:
+            self.assertEqual(archive.namelist(),sorted(archive.namelist()))
+            for item in archive.infolist():
+                self.assertEqual(item.date_time,(2026,1,1,0,0,0))
+                self.assertEqual(item.compress_type,zipfile.ZIP_STORED)
+                self.assertEqual(item.create_system,3)
+                self.assertFalse(item.extra or item.comment)
+                mode=0o755 if Path(item.filename).name in ("run-plugin","manage.py") else 0o644
+                self.assertEqual(item.external_attr>>16,0o100000|mode)
+
+    def test_legacy_signal_binding(self):
+        from types import SimpleNamespace
+        from fluxer import host
+        legacy=SimpleNamespace(unix_signal_add=lambda:None)
+        with patch.object(host.gi,"require_version",side_effect=ValueError),patch.object(host,"GLib",legacy):
+            self.assertIs(host.signal_watch(),legacy.unix_signal_add)

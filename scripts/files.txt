@@ -35,6 +35,7 @@ plugin/fluxer/__init__.py
 plugin/fluxer/__main__.py
 plugin/fluxer/actions.py
 plugin/fluxer/dashboard.py
+plugin/fluxer/host.py
 plugin/fluxer/images.py
 plugin/fluxer/interaction.py
 plugin/fluxer/panel.py
@@ -63,6 +64,7 @@ scripts/bench.py
 scripts/branding.py
 scripts/build.py
 scripts/check.sh
+scripts/child.py
 scripts/ci.sh
 scripts/demos.py
 scripts/diagnose.py

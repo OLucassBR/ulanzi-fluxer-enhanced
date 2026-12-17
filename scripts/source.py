@@ -39,7 +39,7 @@ def package():
             info.create_system=3
             mode=0o755 if n in ("plugin/manage.py","plugin/run-plugin") or n.endswith(".sh") else 0o644
             info.external_attr=(stat.S_IFREG|mode)<<16
-            z.writestr(info,(root/n).read_bytes(),zipfile.ZIP_DEFLATED,compresslevel=9)
+            z.writestr(info,(root/n).read_bytes(),zipfile.ZIP_STORED)
     with zipfile.ZipFile(source) as z:
         assert z.testzip() is None
         for n in names:

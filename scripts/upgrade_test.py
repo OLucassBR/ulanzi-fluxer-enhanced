@@ -2,7 +2,7 @@
 import json
 import os
 from pathlib import Path
-import subprocess
+from child import run_child
 import tempfile
 import zipfile
 
@@ -28,14 +28,20 @@ with tempfile.TemporaryDirectory() as tmp:
     env=dict(HOME=tmp,XDG_DATA_HOME=str(data),XDG_CONFIG_HOME=str(home/"config"),PATH="/usr/bin:/bin",LANG="C.UTF-8")
     src=extract(new,home/"release")
     def call(*args,success=True):
-        result=subprocess.run(["/usr/bin/python3","-EsB",src/"manage.py",*args],cwd=home,env=env,capture_output=True)
-        assert (result.returncode==0)==success,result.stderr
+        run_child(["/usr/bin/python3","-EsB",src/"manage.py",*args],home,env,success)
     call("dependencias")
     host=data/"io.github.taurilanzi.d200x"
     other=data/"com.taurilanzi.desktop"/"plugins"
     other.mkdir(parents=True)
     call("instalar")
-    subprocess.run([other/name/"run-plugin","--help"],cwd=home,env=env,capture_output=True,check=True)
+    installed=other/name
+    assert os.access(installed/"run-plugin",os.X_OK)
+    help_text=run_child([installed/"run-plugin","--help"],home,env).stdout
+    assert b"-pluginUUID" in help_text and b"-registerEvent" in help_text
+    # Also parse the actual entry point without site-packages (including gi).
+    bare=run_child(["/usr/bin/python3","-EsBS","-m","fluxer","--help"],installed,env)
+    assert bare.stdout==help_text
+    print("Launcher and stdlib-only help OK")
     call("diagnostico")
     call("remover")
     assert not (other/name).exists()

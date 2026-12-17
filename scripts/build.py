@@ -12,12 +12,12 @@ def build():
     dest=ROOT/"dist"/f"Fluxer-Enhanced-{version}.zip"
     dest.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(dest,"w") as z:
-        for name in sorted(files(P)):
+        for name in sorted(files(P),key=lambda name:name.as_posix()):
             info=zipfile.ZipInfo(FOLDER+"/"+name.as_posix(),(2026,1,1,0,0,0))
             info.create_system=3
             mode=0o755 if str(name) in ("run-plugin","manage.py") else 0o644
             info.external_attr=(stat.S_IFREG|mode)<<16
-            z.writestr(info,(P/name).read_bytes(),zipfile.ZIP_DEFLATED,compresslevel=9)
+            z.writestr(info,(P/name).read_bytes(),zipfile.ZIP_STORED)
     with zipfile.ZipFile(dest) as z:
         assert z.testzip() is None
         assert len(z.namelist())==len(set(z.namelist()))==len(files(P))
